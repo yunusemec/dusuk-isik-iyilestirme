@@ -1,0 +1,5 @@
+# Değerlendirme protokolü: süre ölçümü (CLAUDE.md'de sabit; değiştirmeden önce sor)
+timing:
+  warmup_runs: 1        # yöntem başına ısınma çalıştırması (ilk görüntüde, ölçülmez)
+  repeats: 10           # her görüntüde tekrar sayısı; görüntünün süresi bu tekrarların medyanı
+  measure_on: [eval15]  # süre yalnızca nihai eval15 çalıştırmasında; our485 ızgarasında ölçülmez

@@ -1,0 +1,10 @@
+# LOL veri seti (Wei vd., "Deep Retinex Decomposition for Low-Light Enhancement", BMVC 2018)
+# Resmi sayfa: https://daooshee.github.io/BMVC2018website/  ->  "LOw Light paired dataset (LOL)"
+root: data/LOL                                   # depo köküne göre göreli
+gdrive_id: 157bjO1_cFuSd0HWDUuAmcHRJDVyWpOxB     # resmi sayfadaki Google Drive dosya kimliği
+
+# İndirme sonrası doğrulama için beklenen değerler
+expected_pairs:
+  our485: 485   # parametre seçimi (ve gerekirse eğitim) için
+  eval15: 15    # yalnızca nihai ölçüm için
+image_size: [400, 600]   # [yükseklik, genişlik]

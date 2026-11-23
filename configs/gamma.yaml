@@ -1,0 +1,5 @@
+# Gama düzeltme: çıkış = 255 * (giriş / 255) ^ gamma, yalnızca parlaklık kanalında
+method: gamma
+params:
+  gamma: 0.5         # GEÇİCİ değer; our485 üzerinde ortalama PSNR ile seçilecek
+  color_space: hsv   # parlaklık kanalı: hsv -> V, ycbcr -> Y

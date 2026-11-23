@@ -1,0 +1,3 @@
+# Taban çizgisi: iyileştirmesiz (çıkış = giriş). Her sonuç tablosunun ilk satırı.
+method: identity
+params: {}

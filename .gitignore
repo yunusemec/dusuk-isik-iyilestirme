@@ -1,0 +1,17 @@
+# Veri ve çıktılar (CLAUDE.md: data/ ve results/ git'e girmez)
+data/
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Araçlar / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
