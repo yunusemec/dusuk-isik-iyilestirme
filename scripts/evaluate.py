@@ -33,6 +33,7 @@ from src.data import Pair, list_pairs, read_image, write_image  # noqa: E402
 from src.methods import build_enhancer  # noqa: E402
 from src.postfilter import describe as describe_filter  # noqa: E402
 from src.metrics import PROTOCOL, psnr, ssim  # noqa: E402
+from src.niqe import niqe, protocol as niqe_protocol  # noqa: E402
 from src.utils import hardware_info, load_config, power_state, resolve, setup_console, timestamp  # noqa: E402
 
 DATA_CONFIG = "configs/data.yaml"
@@ -120,12 +121,12 @@ def evaluate_method(cfg_path: str, pairs: list[Pair], ts: str, split: str, hw: d
             out = enhance(low)
         check_output(out, low)
         write_image(run_dir / "images" / pair.name, out)
-        row = {"image": pair.name, "psnr": psnr(out, high), "ssim": ssim(out, high)}
+        row = {"image": pair.name, "psnr": psnr(out, high), "ssim": ssim(out, high), "niqe": niqe(out)}
         if timing:
             row["time_ms"] = ms
         rows.append(row)
 
-    fields = ["image", "psnr", "ssim"] + (["time_ms"] if timing else [])
+    fields = ["image", "psnr", "ssim", "niqe"] + (["time_ms"] if timing else [])
     with open(run_dir / "metrics.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
@@ -140,8 +141,9 @@ def evaluate_method(cfg_path: str, pairs: list[Pair], ts: str, split: str, hw: d
         "split": split,
         "n_images": len(rows),
         "mean": {k: float(np.mean([r[k] for r in rows])) for k in fields[1:]},
+        "std": {k: float(np.std([r[k] for r in rows])) for k in fields[1:]},
         "timing": timing_summary(timing, measure_on),
-        "metrics_protocol": PROTOCOL,
+        "metrics_protocol": {**PROTOCOL, "niqe": niqe_protocol()},
         "hardware": hw,
         "power": power_state(),
         "run_dir": display_path(run_dir),
@@ -151,16 +153,36 @@ def evaluate_method(cfg_path: str, pairs: list[Pair], ts: str, split: str, hw: d
     return summary
 
 
+def reference_niqe(pairs: list[Pair], ts: str, split: str) -> dict:
+    """Normal ışıklı referans görüntülerin NIQE'si (K-21: tablolarda ayrı satır)."""
+    run_dir = resolve(RESULTS_DIR) / f"{ts}_reference"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    vals = [(p.name, niqe(read_image(p.high_path))) for p in pairs]
+    with open(run_dir / "metrics.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["image", "niqe"])
+        w.writerows((n, f"{v:.6f}") for n, v in vals)
+    arr = np.array([v for _, v in vals])
+    summary = {"method": "reference (normal ışık)", "split": split, "n_images": len(vals),
+               "mean": {"niqe": float(arr.mean())}, "std": {"niqe": float(arr.std())},
+               "niqe_protocol": niqe_protocol(), "run_dir": display_path(run_dir)}
+    with open(run_dir / "summary.json", "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+    return summary
+
+
 def print_table(summaries: list[dict]) -> None:
     """Yöntem başına ortalamaları hizalı bir tablo olarak yazdırır (süre ölçülmediyse '-')."""
-    header = f"{'Yöntem':<12}{'Parametreler':<32}{'PSNR (dB)':>10}{'SSIM':>8}{'Süre (ms)':>11}"
+    header = f"{'Yöntem':<14}{'Parametreler':<44}{'PSNR (dB)':>10}{'SSIM':>8}{'NIQE':>8}{'Süre (ms)':>11}"
     print(header)
     print("-" * len(header))
     for s in summaries:
-        params = ", ".join(f"{k}={v}" for k, v in s["params"].items()) or "-"
+        params = ", ".join(f"{k}={v}" for k, v in s["params"].items() if k != "color_space") or "-"
+        if s.get("postfilter", "yok") != "yok":
+            params += f" + {s['postfilter']}"
         m = s["mean"]
         time_col = f"{m['time_ms']:>11.3f}" if "time_ms" in m else f"{'-':>11}"
-        print(f"{s['method']:<12}{params:<32}{m['psnr']:>10.2f}{m['ssim']:>8.4f}{time_col}")
+        print(f"{s['run_name']:<14}{params[:43]:<44}{m['psnr']:>10.2f}{m['ssim']:>8.4f}{m['niqe']:>8.3f}{time_col}")
 
 
 def main() -> None:
@@ -196,8 +218,10 @@ def main() -> None:
         summary = evaluate_method(cfg_path, pairs, ts, args.split, hw, timing, measure_on)
         print(f"  {summary['method']}: {summary['run_dir']}")
         summaries.append(summary)
+    ref = reference_niqe(pairs, ts, args.split)
     print()
     print_table(summaries)
+    print(f"Referans (normal ışık) NIQE: {ref['mean']['niqe']:.3f}")
 
 
 if __name__ == "__main__":
