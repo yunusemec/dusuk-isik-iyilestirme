@@ -1,13 +1,15 @@
 """Zero-DCE kontrol betiği: our485'in ilk N eşinde ortalama PSNR ve SSIM hesaplar.
 
-Bu betik yalnızca doğrulama amaçlıdır (K-08, K-14):
+Bu betik yalnızca akıl sağlığı / doğrulama amaçlıdır (K-08, K-14):
 - eval15'i KESİNLİKLE kullanmaz; yalnızca our485 üzerinde çalışır.
 - Süre ölçümü yapmaz (nihai süre ölçümleri yalnızca main dalında Claude Code tarafından yapılır).
-- Görüntü başına sonuçları results/zero_dce_check/metrics.csv dosyasına yazar.
+- Her config için görüntü başına sonuçları ilgili output_dir altına metrics.csv ve summary.json
+  olarak yazar; birden fazla config verildiğinde sonuçları yan yana tablo olarak raporlar.
 
 Kullanım:
     python scripts/zero_dce_check.py
-    python scripts/zero_dce_check.py --config configs/zero_dce.yaml
+    python scripts/zero_dce_check.py --config configs/zero_dce_retrain.yaml
+    python scripts/zero_dce_check.py --config configs/zero_dce.yaml configs/zero_dce_retrain.yaml
 """
 from __future__ import annotations
 
@@ -42,11 +44,22 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
+def _resolve_check_cfg(cfg: dict, run_name: str) -> dict:
+    """Config'te `check` bloğu yoksa varsayılan zero_dce.yaml ayarlarına düşer."""
+    if "check" in cfg and cfg["check"]:
+        return dict(cfg["check"])
+    fallback = dict(load_config(DEFAULT_CONFIG)["check"])
+    fallback["output_dir"] = f"results/{run_name}_check"
+    return fallback
+
+
 def run_check(cfg_path: str | Path) -> dict:
     """Config'teki our485 alt kümesinde Zero-DCE için PSNR/SSIM hesaplar ve kaydeder."""
     data_cfg = load_config(DATA_CONFIG)
     cfg = load_config(cfg_path)
-    check_cfg = cfg["check"]
+    method = cfg["method"]
+    run_name = str(cfg.get("run_name", method))
+    check_cfg = _resolve_check_cfg(cfg, run_name)
 
     split = str(check_cfg["split"])
     if split == "eval15":
@@ -61,7 +74,6 @@ def run_check(cfg_path: str | Path) -> dict:
     if len(pairs) < n_images:
         raise ValueError(f"{split} bölümünde beklenen {n_images} eş yok, bulunan: {len(pairs)}")
 
-    method = cfg["method"]
     params = cfg.get("params") or {}
     postfilter = cfg.get("postfilter")
     enhance = build_enhancer(method, params, postfilter)
@@ -92,6 +104,7 @@ def run_check(cfg_path: str | Path) -> dict:
     psnr_vals = [r["psnr"] for r in rows]
     ssim_vals = [r["ssim"] for r in rows]
     summary = {
+        "run_name": run_name,
         "method": method,
         "params": params,
         "postfilter": postfilter,
@@ -119,25 +132,47 @@ def run_check(cfg_path: str | Path) -> dict:
     return summary
 
 
+def print_comparison_table(summaries: list[dict]) -> None:
+    """Identity taban çizgisi ile verilen tüm config'lerin PSNR/SSIM değerlerini yan yana yazar."""
+    first = summaries[0]
+    bm, bs = first["baseline_identity_mean"], first["baseline_identity_std"]
+    print(
+        f"Bölüm: {first['split']} (ilk {first['n_images']} eş) | "
+        f"Cihaz: {first['params'].get('device', 'cpu')}"
+    )
+    print(f"{'Çalıştırma':<20}{'Ağırlık':<36}{'PSNR (dB)':>18}{'SSIM':>18}")
+    print("-" * 92)
+    print(
+        f"{'identity':<20}{'-':<36}"
+        f"{bm['psnr']:>8.2f} ± {bs['psnr']:<7.2f}{bm['ssim']:>8.4f} ± {bs['ssim']:<7.4f}"
+    )
+    for summary in summaries:
+        m, s = summary["mean"], summary["std"]
+        weights_name = Path(str(summary["params"].get("weights", "-"))).name
+        print(
+            f"{summary['run_name']:<20}{weights_name:<36}"
+            f"{m['psnr']:>8.2f} ± {s['psnr']:<7.2f}{m['ssim']:>8.4f} ± {s['ssim']:<7.4f}"
+        )
+    for summary in summaries:
+        print(f"Kayıt ({summary['run_name']}): {summary['csv_path']}")
+
+
 def main() -> int:
     """Kontrolü çalıştırır ve özet tabloyu yazdırır."""
     setup_console()
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--config", default=DEFAULT_CONFIG, help="Zero-DCE config yolu")
+    parser.add_argument(
+        "--config",
+        nargs="+",
+        default=[DEFAULT_CONFIG],
+        help="Bir veya daha fazla Zero-DCE config yolu (yan yana karşılaştırma için birden çok)",
+    )
     args = parser.parse_args()
 
-    summary = run_check(args.config)
-    m, s = summary["mean"], summary["std"]
-    bm, bs = summary["baseline_identity_mean"], summary["baseline_identity_std"]
-
-    print(f"Bölüm: {summary['split']} (ilk {summary['n_images']} eş) | Cihaz: {summary['params']['device']}")
-    print(f"{'Yöntem':<12}{'PSNR (dB)':>18}{'SSIM':>18}")
-    print("-" * 48)
-    print(f"{'identity':<12}{bm['psnr']:>8.2f} ± {bs['psnr']:<7.2f}{bm['ssim']:>8.4f} ± {bs['ssim']:<7.4f}")
-    print(f"{summary['method']:<12}{m['psnr']:>8.2f} ± {s['psnr']:<7.2f}{m['ssim']:>8.4f} ± {s['ssim']:<7.4f}")
-    print(f"Kayıt: {summary['csv_path']}")
+    summaries = [run_check(cfg_path) for cfg_path in args.config]
+    print_comparison_table(summaries)
     return 0
 
 
