@@ -1,0 +1,11 @@
+# K-32 süzgeçli ek tablo: msr + seçilen son işlem süzgeci
+run_name: msr_filtered
+# Çok ölçekli Retinex (K-30): sigma = 15, 80, 250 ölçekli SSR yanıtlarının eşit ağırlıklı ortalaması.
+# Ölçekler yaygın kullanılan değerlerdir, ayarlanmaz.
+method: msr
+params:
+  sigmas: [15, 80, 250]
+  low_pct: 1
+  high_pct: 99
+  color_space: hsv
+postfilter: {type: gaussian, ksize: 5, sigma: 1.0}   # our485'te 2. aşamada seçildi (K-32)

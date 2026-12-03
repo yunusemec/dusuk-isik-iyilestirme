@@ -2,7 +2,7 @@
 run_name: ssr_ycbcr
 method: ssr
 params:
-  sigma: 1000        # our485 ızgarasıyla seçildi (ort. PSNR 15.99 dB); sigma >= 700'de eğri düzleşiyor
+  sigma: 1500        # YCbCr-Y için our485 ızgarasıyla seçildi (ort. PSNR 14.89 dB); sigma >= 1000'de eğri düz
   low_pct: 1
   high_pct: 99
   color_space: ycbcr   # K-33 ek deneyi: YCbCr'nin Y kanalı

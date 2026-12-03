@@ -1,0 +1,13 @@
+# K-32 süzgeçli ek tablo: ssr + seçilen son işlem süzgeci
+run_name: ssr_filtered
+# Tek ölçekli Retinex (K-29): R = log(V+1) - log(G_sigma * V + 1), %1-%99 kırpıp 0-255'e germe.
+method: ssr
+params:
+  sigma: 1000        # our485 ızgarasıyla seçildi (ort. PSNR 15.99 dB); sigma >= 700'de eğri düzleşiyor
+  low_pct: 1
+  high_pct: 99
+  color_space: hsv
+grid:
+  # K-29 ızgarası 10..250; en iyi değer uca (250) düştü, K-24 gereği aralık genişletildi.
+  sigma: [10, 15, 30, 50, 80, 120, 180, 250, 350, 500, 700, 1000, 1500]
+postfilter: {type: gaussian, ksize: 5, sigma: 1.0}   # our485'te 2. aşamada seçildi (K-32)

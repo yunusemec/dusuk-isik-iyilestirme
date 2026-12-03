@@ -1,0 +1,18 @@
+# K-32 süzgeçli ek tablo: zero_dce_retrain + seçilen son işlem süzgeci
+run_name: zero_dce_retrain_filtered
+# Zero-DCE (our485 üzerinde yeniden eğitim, ek deney A-4 / K-31, K-47).
+# Yalnızca data/LOL/our485/low görüntüleriyle (GT/high ve eval15 kullanılmadan) sıfırdan eğitildi.
+# Eğitim bilgisi: son epoch = 100 (200 istendi; ilk epoch süresine göre 100e indirildi), GPU süresi = 85.4 dk, seed = 1143.
+method: zero_dce
+params:
+  weights: weights/zero_dce/our485_retrain.pth   # depo köküne göre göreli (src.utils.resolve)
+  device: cpu                                    # süre ölçümü CPU'da (K-11, K-22, K-47)
+postfilter: {type: gaussian, ksize: 5, sigma: 1.0}   # our485'te 2. aşamada seçildi (K-32)
+
+# our485 kontrol betiği ayarları (scripts/zero_dce_check.py; K-08, K-14, K-34, K-36)
+# Not: our485 düşük ışıklı görüntüleri eğitimde görülmüştür; bu yalnızca akıl sağlığı kontrolüdür.
+check:
+  split: our485
+  n_images: 50
+  seed: 0
+  output_dir: results/zero_dce_retrain_check
