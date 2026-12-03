@@ -1,0 +1,21 @@
+# Zero-DCE (K-18, K-31): Guo vd. (CVPR 2020) resmî PyTorch gerçekleştirimi ve hazır ağırlıkları.
+# Renk uzayı dönüşümü yapılmaz (RGB üzerinde çalışır); süre ölçümleri CPU'da olduğu için varsayılan device: cpu.
+method: zero_dce
+params:
+  weights: weights/zero_dce/Epoch99.pth   # depo köküne göre göreli (src.utils.resolve)
+  device: cpu                             # auto | cpu | cuda (K-11, K-22: süre ölçümü CPU'da)
+postfilter: null                          # ana tablo süzgeçsiz (K-32)
+
+# Hazır ağırlık indirme ve SHA-256 doğrulama bilgisi (scripts/zero_dce_download.py, K-31)
+download:
+  repo: Li-Chongyi/Zero-DCE
+  commit: e0f4adc54d0f23348c4a9b84acc08fe8778d5bfd
+  path: Zero-DCE_code/snapshots/Epoch99.pth
+  sha256: a4395acb874f320375d9704997cef874eaaaaa26a1777ceb29a92b70f74c3612
+
+# our485 kontrol betiği ayarları (scripts/zero_dce_check.py; K-08, K-14, K-34, K-36)
+check:
+  split: our485
+  n_images: 50
+  seed: 0
+  output_dir: results/zero_dce_check
