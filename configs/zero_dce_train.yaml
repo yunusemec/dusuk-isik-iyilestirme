@@ -1,0 +1,43 @@
+# Zero-DCE our485 yeniden eğitim ayarları (K-14, K-31, K-34, K-36, K-47).
+# Resmî depo (Li-Chongyi/Zero-DCE, commit e0f4adc54d0f23348c4a9b84acc08fe8778d5bfd)
+# hiperparametreleri; yalnızca our485/low kullanılır (GT/high ve eval15 HİÇ kullanılmaz).
+
+data:
+  lowlight_dir: data/LOL/our485/low   # YALNIZCA düşük ışıklı eğitim görüntüleri (GT yok)
+  image_size: 512                     # resmî makale eğitim boyutu (512×512)
+  cache_in_ram: true                  # 485 yeniden boyutlu uint8 görüntü RAM'de (~381 MB)
+
+model:
+  in_channels: 3
+  number_f: 32
+  n_iterations: 8
+  init_std: 0.02                      # resmî weights_init: Conv ~ N(0, 0.02)
+
+loss:
+  weight_tv: 200.0                    # L_TV ağırlığı (resmî lowlight_train.py)
+  weight_spa: 1.0                     # L_spa ağırlığı
+  weight_col: 5.0                     # L_color ağırlığı
+  weight_exp: 10.0                    # L_exp ağırlığı
+  spa_pool_size: 4                    # L_spa ortalama havuzlama boyutu
+  exp_patch_size: 16                  # L_exp yama boyutu (16×16)
+  exp_mean_val: 0.6                   # L_exp hedef pozlama düzeyi E = 0.6
+  color_eps: 1.0e-12                  # L_color sqrt(0) sayısal kararlılık sabiti
+
+training:
+  seed: 1143                          # resmî dataloader.py tohumu (K-36)
+  epochs: 200                         # resmî epoch sayısı
+  fallback_epochs: 100                # ilk epoch kestirimi max_total_hours'u aşarsa düşülecek epoch
+  max_total_hours: 2.0                # 200 epoch kestirim eşiği (saat)
+  batch_size: 8                       # resmî etkin yığın boyutu
+  micro_batch_size: 2                 # 4 GB VRAM sınırı için gradyan biriktirme (8=4×2, matematiksel özdeş)
+  lr: 1.0e-4                          # Adam öğrenme oranı
+  weight_decay: 1.0e-4                # Adam ağırlık çürümesi
+  grad_clip_norm: 0.1                 # gradyan norm kırpma eşiği
+  device: auto                        # auto | cpu | cuda (K-09, K-47: GTX 1650 Ti'da CUDA)
+  num_workers: 0                      # Windows'ta belirlenimci yükleme
+  display_every_epoch: 10             # konsolda ilerleme yazdırma aralığı
+
+output:
+  weights_path: weights/zero_dce/our485_retrain.pth   # son epoch ağırlıkları (git'e girmez)
+  log_dir: results/zero_dce_train                     # loss.csv ve summary.json klasörü
+  loss_csv: results/zero_dce_train/loss.csv           # epoch başına ortalama kayıplar
