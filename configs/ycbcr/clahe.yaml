@@ -2,7 +2,7 @@
 run_name: clahe_ycbcr
 method: clahe
 params:
-  clip_limit: 16     # our485 ızgarasıyla seçildi (ort. PSNR 15.57 dB)
+  clip_limit: 12     # YCbCr-Y için our485 ızgarasıyla seçildi (ort. PSNR 16.18 dB)
   tile_grid: 1       # karo sayısı; seçilen 1x1 = tek karo (kırpmalı global HE), daha küçüğü yok
   color_space: ycbcr   # K-33 ek deneyi: YCbCr'nin Y kanalı
 grid:

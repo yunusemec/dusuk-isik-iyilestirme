@@ -8,5 +8,5 @@ params:
   color_space: ycbcr   # K-33 ek deneyi: YCbCr'nin Y kanalı
 grid:
   # K-29 ızgarası 10..250; en iyi değer uca (250) düştü, K-24 gereği aralık genişletildi.
-  sigma: [10, 15, 30, 50, 80, 120, 180, 250, 350, 500, 700, 1000, 1500]
+  sigma: [10, 15, 30, 50, 80, 120, 180, 250, 350, 500, 700, 1000, 1500, 2000, 3000, 5000]
 postfilter: null
