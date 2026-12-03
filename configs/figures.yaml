@@ -1,0 +1,23 @@
+# Rapor figürleri ve tabloları (K-38, K-39, K-40). Sonuçlara bakılmadan sabitlendi.
+methods:            # sütun sırası (K-39); her biri bir run_name
+  - gamma
+  - he
+  - clahe
+  - ssr
+  - msr
+  - zero_dce
+labels:
+  identity: İyileştirmesiz
+  gamma: Gama
+  he: HE
+  clahe: CLAHE
+  ssr: SSR
+  msr: MSR
+  zero_dce: Zero-DCE
+  zero_dce_retrain: Zero-DCE (our485 eğitimli)
+# Görüntü seçimi: eval15 düşük ışıklı görüntülerinin ortalama V değerine göre
+# en karanlık, ortanca ve en aydınlık 3 görüntü (K-39).
+selection: mean_v
+# Yakınlaştırma kesiti: görüntü boyutuna oranla (y0, x0, yükseklik, genişlik); bütün satırlarda aynı.
+crop: [0.40, 0.40, 0.22, 0.22]
+dpi: 300

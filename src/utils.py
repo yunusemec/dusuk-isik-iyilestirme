@@ -82,11 +82,15 @@ def _ram_gb() -> float | None:
 
 
 def _git_commit() -> str | None:
-    """Kodun hangi sürümüyle çalışıldığını kaydetmek için git commit kimliği (+ kirli işareti)."""
+    """Kodun hangi sürümüyle çalışıldığını kaydetmek için git commit kimliği (+ kirli işareti).
+
+    Kirlilik K-35'teki gibi yalnızca src/, scripts/, configs/ altında bakılır (figures/ hariç).
+    """
     try:
         commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT,
                                          text=True, stderr=subprocess.DEVNULL).strip()
-        dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=REPO_ROOT,
+        dirty = subprocess.check_output(["git", "status", "--porcelain", "--", "src", "scripts", "configs"],
+                                        cwd=REPO_ROOT,
                                         text=True, stderr=subprocess.DEVNULL).strip()
         return commit + ("-dirty" if dirty else "")
     except Exception:
