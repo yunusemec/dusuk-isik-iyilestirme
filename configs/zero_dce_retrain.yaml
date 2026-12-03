@@ -1,6 +1,6 @@
 # Zero-DCE (our485 üzerinde yeniden eğitim, ek deney A-4 / K-31, K-47).
 # Yalnızca data/LOL/our485/low görüntüleriyle (GT/high ve eval15 kullanılmadan) sıfırdan eğitildi.
-# Eğitim bilgisi: son epoch = 200 (eğitim sonrası güncellenecek), süre = -, seed = 1143.
+# Eğitim bilgisi: son epoch = 100 (200 istendi; ilk epoch süresine göre 100e indirildi), GPU süresi = 85.4 dk, seed = 1143.
 run_name: zero_dce_retrain
 method: zero_dce
 params:
