@@ -93,6 +93,29 @@ def _git_commit() -> str | None:
         return None
 
 
+def power_state() -> dict:
+    """Güç durumu (K-22): şarjda mı, pil yüzdesi, etkin güç planı. Okunamayan alan None."""
+    state = {"on_ac": None, "battery_pct": None, "power_plan": None}
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            class PowerStatus(ctypes.Structure):
+                _fields_ = [("ACLineStatus", ctypes.c_ubyte), ("BatteryFlag", ctypes.c_ubyte),
+                            ("BatteryLifePercent", ctypes.c_ubyte), ("SystemStatusFlag", ctypes.c_ubyte),
+                            ("BatteryLifeTime", ctypes.c_ulong), ("BatteryFullLifeTime", ctypes.c_ulong)]
+
+            ps = PowerStatus()
+            ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(ps))
+            state["on_ac"] = ps.ACLineStatus == 1
+            state["battery_pct"] = None if ps.BatteryLifePercent == 255 else int(ps.BatteryLifePercent)
+            out = subprocess.check_output(["powercfg", "/getactivescheme"], text=True, errors="replace")
+            state["power_plan"] = out.split("(")[-1].strip().rstrip(")") if "(" in out else out.strip()
+    except Exception:
+        pass
+    return state
+
+
 def hardware_info() -> dict:
     """Süre ölçümleriyle birlikte kaydedilecek donanım ve yazılım bilgisi."""
     import cv2
@@ -110,4 +133,14 @@ def hardware_info() -> dict:
         "opencv_threads": cv2.getNumThreads(),
         "scikit_image": skimage.__version__,
         "git_commit": _git_commit(),
+        **_torch_info(),
     }
+
+
+def _torch_info() -> dict:
+    """PyTorch kuruluysa sürümü ve CPU iş parçacığı sayısı (K-22); değilse boş."""
+    try:
+        import torch
+    except ImportError:
+        return {}
+    return {"torch": torch.__version__, "torch_threads": torch.get_num_threads()}

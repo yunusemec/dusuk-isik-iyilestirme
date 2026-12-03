@@ -1,5 +1,8 @@
-# Gama düzeltme: çıkış = 255 * (giriş / 255) ^ gamma, yalnızca parlaklık kanalında
+# Gama düzeltme (K-26): çıkış = 255 * (giriş / 255) ^ gamma, yalnızca parlaklık kanalında
 method: gamma
 params:
-  gamma: 0.5         # GEÇİCİ değer; our485 üzerinde ortalama PSNR ile seçilecek
+  gamma: 0.5         # GEÇİCİ değer; our485 üzerinde ortalama PSNR ile seçilecek (scripts/grid_search.py)
   color_space: hsv   # parlaklık kanalı: hsv -> V, ycbcr -> Y
+grid:                # K-26 ızgarası: 0.10, 0.15, ..., 1.00
+  gamma: [np.float64(0.1), np.float64(0.15), np.float64(0.2), np.float64(0.25), np.float64(0.3), np.float64(0.35), np.float64(0.4), np.float64(0.45), np.float64(0.5), np.float64(0.55), np.float64(0.6), np.float64(0.65), np.float64(0.7), np.float64(0.75), np.float64(0.8), np.float64(0.85), np.float64(0.9), np.float64(0.95), np.float64(1.0)]
+postfilter: null     # ana tablo süzgeçsiz (K-32)

@@ -1,0 +1,5 @@
+# Histogram eşitleme (K-27): ders sunumundaki formülle kendi NumPy gerçekleştirimimiz. Parametresiz.
+method: he
+params:
+  color_space: hsv
+postfilter: null

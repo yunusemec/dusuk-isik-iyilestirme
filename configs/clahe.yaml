@@ -1,0 +1,10 @@
+# CLAHE (K-28): V kanalında cv2.createCLAHE. Kaynak: Zuiderveld (1994).
+method: clahe
+params:
+  clip_limit: 2.0    # GEÇİCİ; our485 ızgarasıyla seçilecek
+  tile_grid: 8       # karo sayısı (8 -> 8x8)
+  color_space: hsv
+grid:
+  clip_limit: [1, 2, 3, 4, 6, 8]
+  tile_grid: [4, 8, 16]
+postfilter: null

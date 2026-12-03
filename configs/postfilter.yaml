@@ -1,0 +1,6 @@
+# Gürültü süzgeci adayları (K-32). Yöntem çıktısının parlaklık kanalına uygulanır.
+candidates:
+  - {type: none}
+  - {type: median, ksize: 3}
+  - {type: median, ksize: 5}
+  - {type: gaussian, ksize: 5, sigma: 1.0}

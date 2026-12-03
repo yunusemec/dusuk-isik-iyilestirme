@@ -30,9 +30,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from src.data import Pair, list_pairs, read_image, write_image  # noqa: E402
-from src.methods import get_method  # noqa: E402
+from src.methods import build_enhancer  # noqa: E402
+from src.postfilter import describe as describe_filter  # noqa: E402
 from src.metrics import PROTOCOL, psnr, ssim  # noqa: E402
-from src.utils import hardware_info, load_config, resolve, setup_console, timestamp  # noqa: E402
+from src.utils import hardware_info, load_config, power_state, resolve, setup_console, timestamp  # noqa: E402
 
 DATA_CONFIG = "configs/data.yaml"
 EVAL_CONFIG = "configs/eval.yaml"
@@ -65,7 +66,7 @@ def check_output(out: np.ndarray, img: np.ndarray) -> None:
         raise TypeError(f"Yöntem çıktısı uint8 ve {img.shape} olmalı, gelen {out.dtype} {out.shape}")
 
 
-def timed_enhance(enhance, img: np.ndarray, params: dict, repeats: int) -> tuple[np.ndarray, float]:
+def timed_enhance(enhance, img: np.ndarray, repeats: int) -> tuple[np.ndarray, float]:
     """enhance'i `repeats` kez çalıştırır; çıktıyı ve sürelerin medyanını (ms) döndürür.
 
     Yalnızca enhance çağrısı ölçülür: renk dönüşümü (BGR <-> HSV/YCbCr) yöntemin içinde
@@ -75,7 +76,7 @@ def timed_enhance(enhance, img: np.ndarray, params: dict, repeats: int) -> tuple
     times = []
     for _ in range(repeats):
         t0 = time.perf_counter()
-        out = enhance(img, **params)
+        out = enhance(img)
         times.append((time.perf_counter() - t0) * 1000.0)
     return out, float(np.median(times))  # yöntemler deterministik: her tekrarın çıktısı aynı
 
@@ -97,8 +98,10 @@ def evaluate_method(cfg_path: str, pairs: list[Pair], ts: str, split: str, hw: d
     """
     cfg = load_config(cfg_path)
     method, params = cfg["method"], cfg.get("params") or {}
-    enhance = get_method(method)
-    run_dir = make_run_dir(ts, method)
+    postfilter = cfg.get("postfilter")
+    enhance = build_enhancer(method, params, postfilter)
+    run_name = cfg.get("run_name", method)
+    run_dir = make_run_dir(ts, run_name)
     shutil.copyfile(resolve(cfg_path), run_dir / "config.yaml")
 
     if timing:
@@ -106,15 +109,15 @@ def evaluate_method(cfg_path: str, pairs: list[Pair], ts: str, split: str, hw: d
         # önbellek) süreyi şişirmesin diye yöntem başına bir kez çalıştırılır, ölçülmez.
         warm_img = read_image(pairs[0].low_path)
         for _ in range(timing["warmup_runs"]):
-            enhance(warm_img, **params)
+            enhance(warm_img)
 
     rows = []
     for pair in pairs:
         low, high = read_image(pair.low_path), read_image(pair.high_path)
         if timing:
-            out, ms = timed_enhance(enhance, low, params, timing["repeats"])
+            out, ms = timed_enhance(enhance, low, timing["repeats"])
         else:
-            out = enhance(low, **params)
+            out = enhance(low)
         check_output(out, low)
         write_image(run_dir / "images" / pair.name, out)
         row = {"image": pair.name, "psnr": psnr(out, high), "ssim": ssim(out, high)}
@@ -131,6 +134,8 @@ def evaluate_method(cfg_path: str, pairs: list[Pair], ts: str, split: str, hw: d
     summary = {
         "method": method,
         "params": params,
+        "postfilter": describe_filter(postfilter),
+        "run_name": run_name,
         "config": str(cfg_path),
         "split": split,
         "n_images": len(rows),
@@ -138,6 +143,7 @@ def evaluate_method(cfg_path: str, pairs: list[Pair], ts: str, split: str, hw: d
         "timing": timing_summary(timing, measure_on),
         "metrics_protocol": PROTOCOL,
         "hardware": hw,
+        "power": power_state(),
         "run_dir": display_path(run_dir),
     }
     with open(run_dir / "summary.json", "w", encoding="utf-8") as f:
@@ -163,6 +169,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("configs", nargs="*", default=DEFAULT_CONFIGS, help="yöntem config dosyaları")
     parser.add_argument("--split", default="eval15", help="LOL bölümü (eval15 ya da our485)")
+    parser.add_argument("--allow-battery", action="store_true",
+                        help="şarjda değilken de çalıştır (süreler rapora girmez)")
     args = parser.parse_args()
 
     # Taban çizgisi her tabloda ilk satır olsun.
@@ -172,6 +180,9 @@ def main() -> None:
     timing_cfg = load_config(EVAL_CONFIG)["timing"]
     measure_on = timing_cfg["measure_on"]
     timing = timing_cfg if args.split in measure_on else None
+    if timing and not power_state().get("on_ac", False) and not args.allow_battery:
+        # K-22: bilgisayar şarjda değilse süre ölçülmez.
+        sys.exit("Bilgisayar şarjda değil; süre ölçümü yapılmaz (K-22). Şarja takıp tekrar çalıştırın.")
 
     pairs = list_pairs(load_config(DATA_CONFIG)["root"], args.split)
     ts, hw = timestamp(), hardware_info()
