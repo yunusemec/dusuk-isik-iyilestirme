@@ -4,5 +4,5 @@ params:
   gamma: 0.5         # GEÇİCİ değer; our485 üzerinde ortalama PSNR ile seçilecek (scripts/grid_search.py)
   color_space: hsv   # parlaklık kanalı: hsv -> V, ycbcr -> Y
 grid:                # K-26 ızgarası: 0.10, 0.15, ..., 1.00
-  gamma: [np.float64(0.1), np.float64(0.15), np.float64(0.2), np.float64(0.25), np.float64(0.3), np.float64(0.35), np.float64(0.4), np.float64(0.45), np.float64(0.5), np.float64(0.55), np.float64(0.6), np.float64(0.65), np.float64(0.7), np.float64(0.75), np.float64(0.8), np.float64(0.85), np.float64(0.9), np.float64(0.95), np.float64(1.0)]
+  gamma: [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00]
 postfilter: null     # ana tablo süzgeçsiz (K-32)
