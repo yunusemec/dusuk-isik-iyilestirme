@@ -6,5 +6,6 @@ params:
   high_pct: 99
   color_space: hsv
 grid:
-  sigma: [10, 15, 30, 50, 80, 120, 180, 250]
+  # K-29 ızgarası 10..250; en iyi değer uca (250) düştü, K-24 gereği aralık genişletildi.
+  sigma: [10, 15, 30, 50, 80, 120, 180, 250, 350, 500, 700, 1000, 1500]
 postfilter: null

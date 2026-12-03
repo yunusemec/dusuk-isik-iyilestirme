@@ -5,6 +5,8 @@ params:
   tile_grid: 8       # karo sayısı (8 -> 8x8)
   color_space: hsv
 grid:
-  clip_limit: [1, 2, 3, 4, 6, 8]
-  tile_grid: [4, 8, 16]
+  # K-28 ızgarası clip_limit {1,2,3,4,6,8} x tile_grid {4,8,16}; en iyi değer iki eksende de uca
+  # düştü (8, 4x4), K-24 gereği aralık genişletildi. tile_grid=1: tek karo (kırpmalı global HE).
+  clip_limit: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48]
+  tile_grid: [1, 2, 4, 8, 16]
 postfilter: null
