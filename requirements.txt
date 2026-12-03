@@ -5,8 +5,8 @@ scikit-image==0.26.0
 matplotlib==3.11.2
 PyYAML==6.0.3
 gdown==6.4.2          # yalnizca veri indirme (scripts/download_lol.py)
-scipy==1.17.0        # testlerde Gauss karşılaştırması
-pytest==9.0.1
+scipy==1.18.1        # testlerde Gauss karşılaştırması
+pytest==9.2.0
 # PyTorch: CUDA 12.6 tekerleği (CPU'da da çalışır). Kurulum:
 #   python -m pip install torch==2.14.1 torchvision --index-url https://download.pytorch.org/whl/cu126
 torch==2.14.1
