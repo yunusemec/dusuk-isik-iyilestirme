@@ -1,6 +1,6 @@
 # Kararlar: Düşük Işıklı Görüntü İyileştirme (YMH463 dönem projesi)
 
-Son güncelleme: 24.11.2026
+Son güncelleme: 03.12.2026
 
 Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önce bu dosyayı baştan sona okur.
 
@@ -90,9 +90,9 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
   - Zuiderveld, "Contrast Limited Adaptive Histogram Equalization", Graphics Gems IV, 1994
   - Wang vd., "Image Quality Assessment: From Error Visibility to Structural Similarity", IEEE TIP 2004 (SSIM)
   - Mittal, Soundararajan, Bovik, "Making a 'Completely Blind' Image Quality Analyzer", IEEE SPL 2013 (NIQE)
+- **K-44** Rapor dili Türkçe; kapsam bir öğrenci dönem projesi raporudur (yayın iddiası yok). Hoca bir şablon vermedi; K-42'deki makale bölümleriyle sade, tek sütunlu bir düzen kullanılır. Figür ve tablo etiketleri Türkçe (K-40 kesinleşti).
 
 ## 12. Açık kararlar
-- **A-1** Makalenin dili ve şablonu.
 - **A-2** Teslim ve sunum tarihleri.
 - **A-3** pyiqa'daki NIQE varyantı. Claude Code önerir, beyin onaylar.
 - **A-4** Zero-DCE'nin our485'te yeniden eğitilip eğitilmeyeceği. Zamana göre karar verilir.
@@ -103,3 +103,4 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 | 12.10.2026 | K-01, K-02, K-13, K-42 |
 | 23.10.2026 | K-04, K-09–K-12, K-14–K-20, K-24, K-26, K-34–K-37 |
 | 24.11.2026 | K-03, K-05–K-08, K-21–K-23, K-25, K-27–K-33, K-35, K-38–K-41, K-43 |
+| 03.12.2026 | K-44 (A-1 kapandı) |
