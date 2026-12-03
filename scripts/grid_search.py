@@ -65,6 +65,13 @@ def make_candidates(cfg: dict, stage: str, params: dict) -> list[dict]:
              "label": describe_filter(f)} for f in filters]
 
 
+def _init_worker() -> None:
+    """Alt süreçte OpenCV'yi tek iş parçacığına indirir: süreçler zaten paralel, iç içe
+    iş parçacıkları çekirdekleri boğar. Süre ölçülmediği için sonuçları etkilemez."""
+    import cv2
+    cv2.setNumThreads(1)
+
+
 def score_image(args) -> list[dict]:
     """Bir eşte bütün adayları çalıştırıp PSNR/SSIM satırlarını döndürür (alt süreçte çalışır)."""
     name, low_path, high_path, method, cands = args
@@ -169,7 +176,7 @@ def main() -> None:
 
     jobs = [(p.name, p.low_path, p.high_path, method, cands) for p in pairs]
     rows = []
-    with ProcessPoolExecutor(args.workers) as ex:
+    with ProcessPoolExecutor(args.workers, initializer=_init_worker) as ex:
         for i, r in enumerate(ex.map(score_image, jobs, chunksize=4), 1):
             rows.extend(r)
             if i % 50 == 0:
