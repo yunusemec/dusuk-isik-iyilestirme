@@ -1,7 +1,7 @@
 # Tek ölçekli Retinex (K-29): R = log(V+1) - log(G_sigma * V + 1), %1-%99 kırpıp 0-255'e germe.
 method: ssr
 params:
-  sigma: 80          # GEÇİCİ; our485 ızgarasıyla seçilecek
+  sigma: 1000        # our485 ızgarasıyla seçildi (ort. PSNR 15.99 dB); sigma >= 700'de eğri düzleşiyor
   low_pct: 1
   high_pct: 99
   color_space: hsv
