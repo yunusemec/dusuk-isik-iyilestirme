@@ -17,7 +17,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 
 ## 2. Ekip, iş bölümü ve koordinasyon
 - **K-04** Beyin: Yunus ve Claude (claude.ai projesi). Kararlar, görev tanımları, sonuçların yorumu ve rapor beyindedir.
-- **K-05** Uygulayıcılar: Claude Code ve Gemini. Kod yazar, test ve deney çalıştırır, her görevin sonunda K-41'deki özeti verir.
+- **K-05** Uygulayıcılar: Claude Code ve Gemini. Gemini, Antigravity'de çalışır ve talimat dosyası olarak `AGENTS.md`'yi okur. İkisi de kod yazar, test ve deney çalıştırır, her görevin sonunda K-41'deki özeti verir.
 - **K-06** Kollar ve yazma yetkisi:
 
   | Kol | Ajan | Yazabileceği yerler |
@@ -28,7 +28,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
   Gemini ortak dosyalara dokunmaz; gereken eklemeyi (paket, kayıt satırı) özetinde yazar, birleştirmede Claude Code ekler. Birleştirmeden sonra da her ajan yalnızca kendi kolunun dosyalarını değiştirir.
 
   Beyin dosyaları `kararlar.md`, `AGENTS.md` ve `GEMINI.md`'dir. Bunları beyin yazar, Claude Code `main`'e commit'ler; ajanlar içeriklerini değiştirmez. `AGENTS.md` bütün ajanlar için kısa bir yönlendirme dosyasıdır, `CLAUDE.md`'nin kopyası değildir; `GEMINI.md` yalnızca onu içe aktarır.
-- **K-07** Dallar: Claude Code `main` dalında çalışır. Gemini `gemini/zero-dce` dalında, repo klasörünün yanındaki ayrı bir git worktree'de çalışır; aynı klasörde iki dal aynı anda açık olamaz. O worktree'deki `data/`, ana klasördeki veriye bağlantıdır (symlink ya da junction). Gemini her göreve `git merge main` ile başlar; `kararlar.md`'nin güncel hâli kendi dalına böyle gelir. Birleştirmeyi Yunus onaylar; Claude Code testler geçtikten sonra yapar.
+- **K-07** Dallar: Claude Code `main` dalında çalışır. Gemini `gemini/zero-dce` dalında, repo klasörünün yanındaki ayrı bir git worktree'de çalışır; aynı klasörde iki dal aynı anda açık olamaz. Antigravity'de çalışma alanı olarak bu worktree klasörü açılır, ana repo klasörü açılmaz. O worktree'deki `data/`, ana klasördeki veriye bağlantıdır (symlink ya da junction). Gemini her göreve `git merge main` ile başlar; `kararlar.md`'nin güncel hâli kendi dalına böyle gelir. Birleştirmeyi Yunus onaylar; Claude Code testler geçtikten sonra yapar. Uzak repo: `github.com/yunusemec/dusuk-isik-iyilestirme` (private); her ajan görev sonunda kendi dalını commit'leyip push'lar.
 - **K-08** Nihai ölçümler: eval15 ölçümlerini ve bütün süre ölçümlerini yalnızca Claude Code, `main` dalında ve aynı makinede çalıştırır. Gemini eval15'i hiç kullanmaz.
 
 ## 3. Ortam
@@ -51,7 +51,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 - **K-19** PSNR: RGB üzerinde, `data_range=255`.
 - **K-20** SSIM: scikit-image `structural_similarity`; `gaussian_weights=True`, `sigma=1.5`, `use_sample_covariance=False`, `data_range=255`; RGB kanal ortalaması; küçültme yok. Bu ayarlar Wang vd. (2004) uygulamasıyla eşleşir.
 - **K-21** NIQE: referanssız ölçüt, düşük değer daha iyi. pyiqa ile hesaplanır; varyant A-3'te kesinleşir, sürüm ve ayar kaydedilir. Tablolarda normal ışıklı referans görüntülerin NIQE'si ayrı bir satır olarak verilir.
-- **K-22** Süre: yöntem başına bir ısınma çalıştırmasından sonra her görüntüde 10 tekrar alınır; görüntünün süresi bu tekrarların medyanıdır. Tabloda bu medyanların ortalaması ± standart sapması verilir (K-23). Süre yalnızca nihai eval15 çalıştırmasında ölçülür, our485 ızgara aramasında ölçülmez. Renk dönüşümleri dahil; dosya okuma/yazma ve model yükleme hariç; CPU'da. OpenCV ve PyTorch iş parçacığı sayıları varsayılan bırakılır ve kaydedilir. Ölçüm sırasında bilgisayar şarjda ve aynı güç modundadır, bütün yöntemler aynı oturumda ölçülür. GPU süresi ölçülürse ayrı sütunda ve etiketli verilir.
+- **K-22** Süre: yöntem başına bir ısınma çalıştırmasından sonra her görüntüde 10 tekrar alınır; görüntünün süresi bu tekrarların medyanıdır. Tabloda bu medyanların ortalaması ± standart sapması verilir (K-23). Süre our485 ızgara aramasında ölçülmez. Raporlanan süreler, bütün yöntemler hazır olunca tek oturumda yapılan son eval15 çalıştırmasından alınır; ara eval15 çalıştırmalarındaki süreler geçicidir. Renk dönüşümleri dahil; dosya okuma/yazma ve model yükleme hariç; CPU'da. OpenCV ve PyTorch iş parçacığı sayıları varsayılan bırakılır ve kaydedilir. Ölçüm sırasında bilgisayar şarjda ve aynı güç modundadır. Güç durumu (şarj, güç planı) `summary.json`'a kaydedilir; bilgisayar şarjda değilse süre ölçülmez. GPU süresi ölçülürse ayrı sütunda ve etiketli verilir.
 - **K-23** Raporlanan değer eval15'te ortalama ± standart sapmadır; görüntü başına değerler CSV'de saklanır. Identity her tablonun ilk satırıdır.
 
 ## 7. Parametre seçimi
@@ -70,7 +70,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 
 ## 9. Tekrarlanabilirlik ve test
 - **K-34** Kodda sabit sayı gömülmez; parametreler `configs/` altındadır.
-- **K-35** Her çalıştırma `results/<tarih-saat>_<yöntem>/` altına çıktı görüntülerini, `metrics.csv`'yi, config kopyasını ve `summary.json`'u yazar. `summary.json` commit kimliğini ve çalışma ağacının temiz olup olmadığını kaydeder. Sonuç üreten her çalıştırmadan önce kod commit'lenir. `results/` git'e girmez.
+- **K-35** Her çalıştırma `results/<tarih-saat>_<yöntem>/` altına çıktı görüntülerini, `metrics.csv`'yi, config kopyasını ve `summary.json`'u yazar. `summary.json` commit kimliğini ve çalışma ağacının temiz olup olmadığını kaydeder. Sonuç üreten her çalıştırmadan önce kod commit'lenir. `git_commit` alanı boş olan ya da `src/`, `scripts/`, `configs/` altında commit'lenmemiş değişiklik varken üretilen sonuçlar rapora girmez. `results/` git'e girmez.
 - **K-36** Rastgelelik varsa seed sabittir (random, numpy, torch).
 - **K-37** Her yöntemin `tests/` altında pytest doğruluk testi vardır (ör. γ = 1'de çıktı = giriş; HE = `cv2.equalizeHist`; çıktı şekli ve dtype).
 
@@ -102,4 +102,4 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 |---|---|
 | 12.10.2026 | K-01, K-02, K-13, K-42 |
 | 23.10.2026 | K-04, K-09–K-12, K-14–K-20, K-24, K-26, K-34–K-37 |
-| 24.11.2026 | K-03, K-05–K-08, K-21–K-23, K-25, K-27–K-33, K-38–K-41, K-43 |
+| 24.11.2026 | K-03, K-05–K-08, K-21–K-23, K-25, K-27–K-33, K-35, K-38–K-41, K-43 |
