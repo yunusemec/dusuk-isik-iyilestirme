@@ -1,0 +1,6 @@
+# Histogram eşitleme (K-27): ders sunumundaki formülle kendi NumPy gerçekleştirimimiz. Parametresiz.
+run_name: he_ycbcr
+method: he
+params:
+  color_space: ycbcr   # K-33 ek deneyi: YCbCr'nin Y kanalı
+postfilter: null

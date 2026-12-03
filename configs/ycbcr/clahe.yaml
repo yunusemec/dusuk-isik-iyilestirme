@@ -1,0 +1,13 @@
+# CLAHE (K-28): V kanalında cv2.createCLAHE. Kaynak: Zuiderveld (1994).
+run_name: clahe_ycbcr
+method: clahe
+params:
+  clip_limit: 16     # our485 ızgarasıyla seçildi (ort. PSNR 15.57 dB)
+  tile_grid: 1       # karo sayısı; seçilen 1x1 = tek karo (kırpmalı global HE), daha küçüğü yok
+  color_space: ycbcr   # K-33 ek deneyi: YCbCr'nin Y kanalı
+grid:
+  # K-28 ızgarası clip_limit {1,2,3,4,6,8} x tile_grid {4,8,16}; en iyi değer iki eksende de uca
+  # düştü (8, 4x4), K-24 gereği aralık genişletildi. tile_grid=1: tek karo (kırpmalı global HE).
+  clip_limit: [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48]
+  tile_grid: [1, 2, 4, 8, 16]
+postfilter: null

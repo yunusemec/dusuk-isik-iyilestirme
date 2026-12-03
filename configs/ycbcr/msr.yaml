@@ -1,0 +1,10 @@
+# Çok ölçekli Retinex (K-30): sigma = 15, 80, 250 ölçekli SSR yanıtlarının eşit ağırlıklı ortalaması.
+run_name: msr_ycbcr
+# Ölçekler yaygın kullanılan değerlerdir, ayarlanmaz.
+method: msr
+params:
+  sigmas: [15, 80, 250]
+  low_pct: 1
+  high_pct: 99
+  color_space: ycbcr   # K-33 ek deneyi: YCbCr'nin Y kanalı
+postfilter: null
