@@ -50,6 +50,10 @@ def _get_model(weights: str | Path, device: str) -> enhance_net_nopool:
             "Önce `python scripts/zero_dce_download.py` komutunu çalıştırın."
         )
 
+    # Alt-normal (denormal) kayan noktalı sayılar CPU'da çok yavaş işlenir. Hazır ağırlıklarla
+    # ara aktivasyonlarda bunlar oluşuyor ve çıkarımı ~29 kat yavaşlatıyordu (8,7 s -> 0,30 s);
+    # sıfıra yuvarlamak çıktıyı değiştirmiyor (eval15'te piksel farkı 0). Bkz. K-50.
+    torch.set_flush_denormal(True)
     model = enhance_net_nopool().to(device)
     state_dict = torch.load(weights_path, map_location=device, weights_only=True)
     model.load_state_dict(state_dict)

@@ -170,7 +170,7 @@ def main() -> None:
             else {"postfilter": [c["label"] for c in cands]})
 
     space = params.get("color_space", "")
-    run_name = f"{method}_{args.stage}" + (f"_{space}" if space and space != "hsv" else "")
+    run_name = f"{cfg.get('run_name', method)}_{args.stage}" + (f"_{space}" if space and space != "hsv" else "")
     pairs = list_pairs(load_config(DATA_CONFIG)["root"], SPLIT)
     print(f"{run_name}: {len(cands)} aday x {len(pairs)} görüntü ({args.workers} süreç)")
 

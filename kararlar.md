@@ -1,6 +1,6 @@
 # Kararlar: Düşük Işıklı Görüntü İyileştirme (YMH463 dönem projesi)
 
-Son güncelleme: 03.12.2026
+Son güncelleme: 04.12.2026
 
 Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önce bu dosyayı baştan sona okur.
 
@@ -91,8 +91,11 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
   - Wang vd., "Image Quality Assessment: From Error Visibility to Structural Similarity", IEEE TIP 2004 (SSIM)
   - Mittal, Soundararajan, Bovik, "Making a 'Completely Blind' Image Quality Analyzer", IEEE SPL 2013 (NIQE)
 - **K-45** NIQE varyantı (A-3 kapandı): pyiqa 0.1.17 `niqe_matlab`, CPU'da. MATLAB `niqe()` ile uyumlu olduğu için literatürdeki tablolarla karşılaştırılabilir. Kod: `src/niqe.py`.
-- **K-46** Seçilen parametreler (our485, ort. PSNR): γ = 0.25 (15.60 dB); CLAHE clipLimit = 16, karo 1×1 (15.57 dB); SSR σ = 1000 (15.99 dB). CLAHE ve SSR'de en iyi değer K-28/K-29 ızgaralarının ucuna düştüğü için ızgaralar genişletildi (clipLimit ≤ 48, karo 1–16; σ ≤ 1500). Gözlem: PSNR ölçütü küresel parlaklık artışını ödüllendirdiği için CLAHE tek karoya (kırpmalı küresel HE), SSR ise çok büyük σ'ya (σ ≥ 700'de eğri düz; çevre işlevi görüntü ortalamasına yaklaşır) gidiyor. Bu, raporda tartışılır; yerel en iyi CLAHE (clipLimit = 8, 4×4: 13.08 dB) duyarlılık analizinde gösterilir.
+- **K-46** Seçilen parametreler (our485, ort. PSNR): γ = 0.25 (15.60 dB); CLAHE clipLimit = 16, karo 1×1 (15.57 dB); SSR σ = 1000 (15.99 dB). CLAHE ve SSR'de en iyi değer K-28/K-29 ızgaralarının ucuna düştüğü için ızgaralar genişletildi (clipLimit ≤ 48, karo 1–16; σ ≤ 1500). Gözlem: PSNR ölçütü küresel parlaklık artışını ödüllendirdiği için CLAHE tek karoya (kırpmalı küresel HE), SSR ise çok büyük σ'ya (σ ≈ 500'den sonra eğri düz; çevre işlevi görüntü ortalamasına yaklaşır) gidiyor. Bu, raporda tartışılır; yerel en iyi CLAHE (clipLimit = 8, 4×4: 13.08 dB) duyarlılık analizinde gösterilir.
 - **K-47** Zero-DCE yeniden eğitimi (A-4 kapandı): yapılır, ek deney olarak. Yalnızca our485'in düşük ışıklı görüntüleri, GT'siz; resmî hiperparametreler, sıfırdan eğitim, son epoch'un ağırlıkları (doğrulama yok). GPU'da (GTX 1650 Ti) eğitilir; süre ölçümü yine CPU'da. Sonuç ana tabloda hazır ağırlıklı Zero-DCE'nin altında ayrı satır olarak verilir. Gemini görevi: `gorevler/gorev3_zero_dce_retrain.md`.
+- **K-48** Dallar (K-07 güncellemesi): 03.12.2026'dan itibaren Claude Code `dev` dalında çalışır; `main` yalnızca bitmiş, testleri geçen hâli tutar ve `dev`'den birleştirilir. Gemini `gemini/zero-dce`'de kalır ve `git merge dev` ile güncellenir.
+- **K-49** Makalenin İlgili Çalışmalar bölümü Yunus'la birlikte Consensus vb. araçlarla yapılacak literatür taramasıyla yazılır; diğer bölümler sonuçlardan taslaklanır.
+- **K-50** Zero-DCE CPU çıkarımında `torch.set_flush_denormal(True)` kullanılır. Gerekçe: alt-normal sayılar hazır ağırlıklarla çıkarımı 29 kat yavaşlatıyordu (8,7 s/imge); bu bir gerçekleştirim yapaylığıdır, yöntemin maliyeti değildir. Çıktı birebir aynıdır. 03.12 gecesi alınan eval15 süreleri bu yüzden geçersizdir; bütün yöntemler tek oturumda yeniden ölçülür (K-22).
 - **K-44** Rapor dili Türkçe; kapsam bir öğrenci dönem projesi raporudur (yayın iddiası yok). Hoca bir şablon vermedi; K-42'deki makale bölümleriyle sade, tek sütunlu bir düzen kullanılır. Figür ve tablo etiketleri Türkçe (K-40 kesinleşti).
 
 ## 12. Açık kararlar
@@ -104,4 +107,4 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 | 12.10.2026 | K-01, K-02, K-13, K-42 |
 | 23.10.2026 | K-04, K-09–K-12, K-14–K-20, K-24, K-26, K-34–K-37 |
 | 24.11.2026 | K-03, K-05–K-08, K-21–K-23, K-25, K-27–K-33, K-35, K-38–K-41, K-43 |
-| 03.12.2026 | K-05, K-44 (A-1 kapandı), K-45 (A-3 kapandı), K-46, K-47 (A-4 kapandı) |
+| 03.12.2026 | K-05, K-44 (A-1 kapandı), K-45 (A-3 kapandı), K-46, K-47 (A-4 kapandı), K-48, K-49, K-50 |
