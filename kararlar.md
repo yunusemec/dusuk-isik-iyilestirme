@@ -1,6 +1,6 @@
 # Kararlar: Düşük Işıklı Görüntü İyileştirme (YMH463 dönem projesi)
 
-Son güncelleme: 04.12.2026
+Son güncelleme: 05.12.2026
 
 Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önce bu dosyayı baştan sona okur.
 
@@ -97,6 +97,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 - **K-49** Makalenin İlgili Çalışmalar bölümü Yunus'la birlikte Consensus vb. araçlarla yapılacak literatür taramasıyla yazılır; diğer bölümler sonuçlardan taslaklanır.
 - **K-50** Zero-DCE CPU çıkarımında `torch.set_flush_denormal(True)` kullanılır. Gerekçe: alt-normal sayılar hazır ağırlıklarla çıkarımı 29 kat yavaşlatıyordu (8,7 s/imge); bu bir gerçekleştirim yapaylığıdır, yöntemin maliyeti değildir. Çıktı birebir aynıdır. 03.12 gecesi alınan eval15 süreleri bu yüzden geçersizdir; bütün yöntemler tek oturumda yeniden ölçülür (K-22).
 - **K-44** Rapor dili Türkçe; kapsam bir öğrenci dönem projesi raporudur (yayın iddiası yok). Hoca bir şablon vermedi; K-42'deki makale bölümleriyle sade, tek sütunlu bir düzen kullanılır. Figür ve tablo etiketleri Türkçe (K-40 kesinleşti).
+- **K-51** Etkileşimli arayüz (05.12.2026, Yunus'un isteği): `app/server.py` (Starlette + uvicorn) ve `app/static/` altında sade, sohbet tarzı bir web arayüzü. Kullanıcı düşük ışıklı imge yükler (isteğe bağlı referansla) ya da eval15 örneği seçer; seçilen yöntemler `build_enhancer` ve configs/ altındaki our485'te seçilmiş parametrelerle çalışır (HSV-V/YCbCr-Y ve süzgeç seçilebilir). Kartlarda öncesi/sonrası kaydırıcısı, PSNR/SSIM (referans varsa), NIQE, süre ve parlaklık histogramı gösterilir. Arayüz bir tanıtım aracıdır, deney değildir: süre 1 ısınma + 3 tekrarın medyanıdır, uzun kenarı 1024'ü aşan imgeler küçültülür; rapordaki sayıların kaynağı yine `scripts/evaluate.py`'dir (K-22). İstekler tek bir işçi iş parçacığında sırayla çalışır, çünkü `torch.set_flush_denormal` iş parçacığına özgüdür (K-50).
 
 ## 12. Açık kararlar
 - **A-2** Teslim ve sunum tarihleri.
@@ -108,3 +109,4 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 | 23.10.2026 | K-04, K-09–K-12, K-14–K-20, K-24, K-26, K-34–K-37 |
 | 24.11.2026 | K-03, K-05–K-08, K-21–K-23, K-25, K-27–K-33, K-35, K-38–K-41, K-43 |
 | 03.12.2026 | K-05, K-44 (A-1 kapandı), K-45 (A-3 kapandı), K-46, K-47 (A-4 kapandı), K-48, K-49, K-50 |
+| 05.12.2026 | K-51 |
