@@ -14,6 +14,8 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
+      - name: Sistem kütüphanesi (opencv-python libGL ister)
+        run: sudo apt-get update && sudo apt-get install -y libgl1
       - name: Bağımlılıklar (torch CPU tekerleği; pyiqa --no-deps, requirements.txt notu)
         run: |
           grep -vE '^(torch|pyiqa)==' requirements.txt > /tmp/req.txt
