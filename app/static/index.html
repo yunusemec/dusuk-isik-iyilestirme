@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aydınlat · Düşük ışıklı imge iyileştirme</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<aside id="sidebar">
+  <div class="brand"><span class="mark">✺</span> Aydınlat</div>
+  <button id="newBtn" class="new-btn"><span>＋</span> Yeni karşılaştırma</button>
+  <div class="side-label">LOL eval15 örnekleri</div>
+  <div id="sampleList" class="sample-list"></div>
+  <div class="side-foot">YMH463 · Sayısal Görüntü İşleme<br>Fırat Üniversitesi</div>
+</aside>
+
+<main id="main">
+  <div id="thread" class="thread"></div>
+
+  <section id="hero" class="hero">
+    <div class="hero-mark">✺</div>
+    <h1 id="greeting">Ne aydınlatalım?</h1>
+    <p class="hero-sub">Karanlık bir fotoğraf yükle ya da soldan bir LOL örneği seç. Gama, HE, CLAHE, Retinex ve Zero-DCE sonuçlarını yan yana göstereyim.</p>
+  </section>
+
+  <form id="composer" class="composer centered" autocomplete="off">
+    <div id="attachRow" class="attach-row" hidden>
+      <div class="chip-file" id="lowChip"><img alt=""><span></span><button type="button" data-clear="low" title="Kaldır">×</button></div>
+      <div class="chip-file" id="refChip" hidden><img alt=""><span></span><button type="button" data-clear="ref" title="Kaldır">×</button></div>
+    </div>
+    <div class="composer-text" id="composerText">Bir imge ekle…</div>
+    <div class="method-row" id="methodRow"></div>
+    <div class="composer-bar">
+      <div class="left">
+        <label class="icon-btn" title="Düşük ışıklı imge yükle">
+          <input type="file" id="fileInput" accept="image/*" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </label>
+        <label class="icon-btn small" title="Referans (normal ışık) imge ekle: PSNR/SSIM için">
+          <input type="file" id="refInput" accept="image/*" hidden>
+          <svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </label>
+        <div class="seg" id="spaceSeg" title="Klasik yöntemlerin çalıştığı parlaklık kanalı">
+          <button type="button" data-v="hsv" class="on">HSV-V</button><button type="button" data-v="ycbcr">YCbCr-Y</button>
+        </div>
+        <button type="button" class="toggle" id="filterTgl" title="our485'te seçilen gürültü süzgeci (K-32)">Süzgeç</button>
+        <button type="button" class="toggle on" id="niqeTgl" title="Referanssız ölçüt NIQE (yavaşlatır)">NIQE</button>
+      </div>
+      <button type="submit" id="sendBtn" class="send" disabled title="Çalıştır">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </form>
+  <p class="disclaimer" id="disclaimer">Parametreler our485'te seçilmiş değerlerdir. Süreler yaklaşıktır; rapordaki ölçümler scripts/evaluate.py ile alınır.</p>
+</main>
+
+<div id="lightbox" class="lightbox" hidden>
+  <div class="lb-inner">
+    <div class="lb-head"><span id="lbTitle"></span><button id="lbClose" title="Kapat">×</button></div>
+    <div class="compare big" id="lbCompare"></div>
+    <div class="lb-hint">Kaydırıcıyı sürükle: solda düşük ışık, sağda sonuç</div>
+  </div>
+</div>
+
+<template id="tplCompare">
+  <div class="compare">
+    <img class="after" alt="">
+    <img class="before" alt="">
+    <div class="handle"><span></span></div>
+  </div>
+</template>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

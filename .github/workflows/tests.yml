@@ -1,0 +1,25 @@
+# Her push ve PR'da birim testleri (K-53). Veri seti ve ağırlıklar repoda olmadığı için onları
+# gerektiren testler kendiliğinden atlanır; yöntemlerin çekirdeği, ölçütler ve arayüz test edilir.
+name: testler
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Sistem kütüphanesi (opencv-python libGL ister)
+        run: sudo apt-get update && sudo apt-get install -y libgl1
+      - name: Bağımlılıklar (torch CPU tekerleği; pyiqa --no-deps, requirements.txt notu)
+        run: |
+          grep -vE '^(torch|pyiqa)==' requirements.txt > /tmp/req.txt
+          python -m pip install -r /tmp/req.txt
+          python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: pytest
+        run: python -m pytest -q

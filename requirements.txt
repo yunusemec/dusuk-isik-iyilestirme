@@ -13,3 +13,8 @@ torch==2.14.1
 # NIQE (K-21, K-45). pyiqa opencv-python-headless çeker ve opencv-python'la çakışır; --no-deps ile kurun:
 #   python -m pip install --no-deps pyiqa==0.1.17 && python -m pip install addict einops timm huggingface_hub safetensors future facexlib filterpy ftfy regex tqdm pandas
 pyiqa==0.1.17
+# Etkileşimli arayüz (app/server.py, K-51)
+starlette==1.9.0
+uvicorn==0.54.0
+python-multipart==0.0.32
+httpx                 # yalnızca arayüz testi (starlette TestClient)
