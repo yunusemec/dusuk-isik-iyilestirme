@@ -136,18 +136,55 @@ $("#composer").onsubmit = async e => {
   user.scrollIntoView({ behavior: "smooth" });
 
   state.busy = true; updateComposer();
+  fd.append("stream", "1");
+  const body = $(".body", ai);
+  const data = { results: [] };
   try {
     const res = await fetch("/api/enhance", { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || res.statusText);
-    renderAnswer($(".body", ai), data);
+    if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+    // NDJSON akışı: her satır bir olay; kartlar sonuç geldikçe dolar.
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        const ev = JSON.parse(buf.slice(0, nl)); buf = buf.slice(nl + 1);
+        onEvent(body, data, ev);
+      }
+    }
+    renderAnswer(body, data);   // bütün sonuçlar geldi: en iyileri işaretle, özet ve tablo
   } catch (err) {
-    $(".body", ai).innerHTML = `<p class="err">Bir sorun çıktı: ${err.message}</p>`;
+    body.innerHTML = `<p class="err">Bir sorun çıktı: ${err.message}</p>`;
   } finally {
     state.busy = false; updateComposer();
-    ai.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 };
+
+function onEvent(body, data, ev) {
+  if (ev.type === "error") throw new Error(ev.error);
+  if (ev.type === "meta") Object.assign(data, ev);
+  else if (ev.type === "input") {
+    data.input = ev;
+    body.innerHTML = `<div class="thinking"><span class="spin">✺</span><span class="status">Yöntemler çalışıyor…</span></div><div class="grid"></div>`;
+    const grid = $(".grid", body);
+    ev.pending.forEach(k => {
+      const m = state.methods.find(x => x.key === k);
+      const c = document.createElement("div");
+      c.className = "card pending"; c.dataset.key = k;
+      c.innerHTML = `<div class="card-head"><b>${m ? m.label : k}</b><small>sırada</small></div><div class="skeleton"></div>`;
+      grid.appendChild(c);
+    });
+  } else if (ev.type === "result") {
+    data.results.push(ev);
+    const old = $(`.card[data-key="${ev.key}"]`, body);
+    if (old) old.replaceWith(makeCard(ev, data.input.image, {}, data.input));
+    const n = data.input.pending.length, done = data.results.length;
+    const st = $(".status", body); if (st) st.textContent = `Yöntemler çalışıyor… ${done}/${n}`;
+  } else if (ev.type === "reference") data.reference = ev;
+}
 
 // ---------------------------------------------------------------- yanıt
 const fmt = (v, d) => (v == null ? "–" : v.toFixed(d));
@@ -186,26 +223,30 @@ function renderAnswer(body, data) {
                  niqe: bestKey(R, "niqe", false), time_ms: bestKey(R, "time_ms", false) };
   body.innerHTML = `<p>${summary(data)}</p><div class="grid"></div>`;
   const grid = $(".grid", body);
-  R.forEach(r => {
-    const card = document.createElement("div");
-    card.className = "card" + (r.key === best.psnr && r.psnr != null ? " best" : "");
-    const cls = k => (r.key === best[k] ? ' class="top"' : "");
-    card.innerHTML = `
-      <div class="card-head"><b>${r.label}${r.key === best.psnr && r.psnr != null ? '<span class="badge">PSNR en iyi</span>' : ""}</b>
-        <small>${r.space}${r.filter !== "yok" ? " · " + r.filter : ""}</small></div>
-      <div class="metrics">
-        <div>PSNR<b${cls("psnr")}>${fmt(r.psnr, 2)}</b></div><div>SSIM<b${cls("ssim")}>${fmt(r.ssim, 3)}</b></div>
-        <div>NIQE<b${cls("niqe")}>${fmt(r.niqe, 2)}</b></div><div>ms<b${cls("time_ms")}>${fmt(r.time_ms, 1)}</b></div>
-      </div>
-      <canvas class="hist" width="560" height="92"></canvas>
-      <div class="card-foot">${r.params}</div>`;
-    const cmp = makeCompare(before, r.image);
-    card.insertBefore(cmp, $(".metrics", card));
-    cmp.onclick = () => openLightbox(r.label, before, r.image);
-    grid.appendChild(card);
-    drawHist($("canvas", card), data.input.hist, r.hist);
-  });
+  R.forEach(r => grid.appendChild(makeCard(r, before, best, data.input)));
   body.appendChild(makeTable(data, best));
+}
+
+function makeCard(r, before, best, input) {
+  const card = document.createElement("div");
+  const isBest = r.psnr != null && r.key === best.psnr;
+  card.className = "card" + (isBest ? " best" : ""); card.dataset.key = r.key;
+  const cls = k => (r.key === best[k] ? ' class="top"' : "");
+  card.innerHTML = `
+    <div class="card-head"><b>${r.label}${isBest ? '<span class="badge">PSNR en iyi</span>' : ""}</b>
+      <small>${r.space}${r.filter !== "yok" ? " · " + r.filter : ""}
+      <a class="dl" href="${r.image}" download="${r.key}.jpg" title="Sonucu indir">↓</a></small></div>
+    <div class="metrics">
+      <div>PSNR<b${cls("psnr")}>${fmt(r.psnr, 2)}</b></div><div>SSIM<b${cls("ssim")}>${fmt(r.ssim, 3)}</b></div>
+      <div>NIQE<b${cls("niqe")}>${fmt(r.niqe, 2)}</b></div><div>ms<b${cls("time_ms")}>${fmt(r.time_ms, 1)}</b></div>
+    </div>
+    <canvas class="hist" width="560" height="92"></canvas>
+    <div class="card-foot">${r.params}</div>`;
+  const cmp = makeCompare(before, r.image);
+  card.insertBefore(cmp, $(".metrics", card));
+  cmp.onclick = () => openLightbox(r.label, before, r.image);
+  drawHist($("canvas", card), input.hist, r.hist);
+  return card;
 }
 
 function makeTable(data, best) {

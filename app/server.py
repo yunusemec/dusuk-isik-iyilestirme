@@ -13,13 +13,15 @@ Uç noktalar:
     GET  /api/methods            yöntem listesi ve parametreleri
     GET  /api/samples            eval15 örnek imgelerinin adları
     GET  /api/sample/{ad}/{low|high}
-    POST /api/enhance            form: image | sample, reference?, methods, space, filter, niqe
+    POST /api/enhance            form: image | sample, reference?, methods, space, filter, niqe, stream?
+                                 (stream=1: NDJSON olay akışı, sonuçlar geldikçe)
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
 import base64
+import json
 import statistics
 import sys
 import time
@@ -34,7 +36,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from starlette.applications import Starlette  # noqa: E402
 from starlette.requests import Request  # noqa: E402
-from starlette.responses import FileResponse, JSONResponse, Response  # noqa: E402
+from starlette.responses import FileResponse, JSONResponse, Response, StreamingResponse  # noqa: E402
 from starlette.routing import Mount, Route  # noqa: E402
 from starlette.staticfiles import StaticFiles  # noqa: E402
 
@@ -184,33 +186,49 @@ async def sample(request: Request):
     return FileResponse(pair.low_path if kind == "low" else pair.high_path)
 
 
-def run_all(low, ref, keys, space, filtered, want_niqe) -> dict:
-    """Seçilen yöntemleri çalıştırıp kart verilerini döndürür (iş parçacığında, kilit altında)."""
-    results = []
-    base = {"image": encode(low), "hist": histogram(low, space)}
+def iter_run(low, ref, keys, space, filtered, want_niqe):
+    """Seçilen yöntemleri sırayla çalıştırır; her adımda bir olay sözlüğü üretir.
+
+    Olaylar: {"type": "input"}, her yöntem için {"type": "result"}, varsa {"type": "reference"}.
+    Arayüz bunları akış (NDJSON) olarak alıp kartları sonuç geldikçe çizer.
+    """
+    base = {"type": "input", "image": encode(low), "hist": histogram(low, space),
+            "pending": [k for k, *_ in METHODS if k in keys]}
     if ref is not None:
         base["psnr"], base["ssim"] = psnr(low, ref), ssim(low, ref)
     if want_niqe:
         base["niqe"] = niqe_score(low)
+    yield base
     for key, label, cfg_name, _ in METHODS:
         if key not in keys:
             continue
         cfg = config_for(key, cfg_name, space, filtered)
         fn = build_enhancer("zero_dce" if key.startswith("zero_dce") else key, cfg["params"], cfg["postfilter"])
         out, ms = timed(fn, low)
-        r = {"key": key, "label": label, "image": encode(out), "time_ms": ms,
+        r = {"type": "result", "key": key, "label": label, "image": encode(out), "time_ms": ms,
              "params": param_text(cfg["params"]), "filter": describe_filter(cfg["postfilter"]),
              "space": cfg["params"].get("color_space", "RGB").upper(), "hist": histogram(out, space)}
         if ref is not None:
             r["psnr"], r["ssim"] = psnr(out, ref), ssim(out, ref)
         if want_niqe:
             r["niqe"] = niqe_score(out)
-        results.append(r)
-    out = {"input": base, "results": results}
+        yield r
     if ref is not None:
-        out["reference"] = {"image": encode(ref), "hist": histogram(ref, space)}
+        rr = {"type": "reference", "image": encode(ref), "hist": histogram(ref, space)}
         if want_niqe:
-            out["reference"]["niqe"] = niqe_score(ref)
+            rr["niqe"] = niqe_score(ref)
+        yield rr
+
+
+def run_all(low, ref, keys, space, filtered, want_niqe) -> dict:
+    """Bütün olayları tek bir JSON yanıtında toplar (akışsız istemciler ve testler için)."""
+    out = {"results": []}
+    for ev in iter_run(low, ref, keys, space, filtered, want_niqe):
+        kind = ev.pop("type")
+        if kind == "result":
+            out["results"].append(ev)
+        else:
+            out[kind] = ev
     return out
 
 
@@ -243,11 +261,32 @@ async def enhance(request: Request):
     except ValueError as e:
         return JSONResponse({"error": str(e)}, status_code=400)
 
+    meta = {"size": [int(low.shape[1]), int(low.shape[0])], "resized": resized,
+            "space": space.upper(), "filtered": filtered, "sample": name or None}
     loop = asyncio.get_running_loop()
-    data = await loop.run_in_executor(WORKER, run_all, low, ref, keys, space, filtered, want_niqe)
-    data.update({"size": [int(low.shape[1]), int(low.shape[0])], "resized": resized,
-                 "space": space.upper(), "filtered": filtered, "sample": name or None})
-    return JSONResponse(data)
+    if form.get("stream") != "1":
+        data = await loop.run_in_executor(WORKER, run_all, low, ref, keys, space, filtered, want_niqe)
+        return JSONResponse({**data, **meta})
+
+    # Akış: işçi iş parçacığı olayları kuyruğa koyar, yanıt her olayı bir JSON satırı olarak yollar.
+    queue: asyncio.Queue = asyncio.Queue()
+
+    def produce():
+        try:
+            for ev in iter_run(low, ref, keys, space, filtered, want_niqe):
+                loop.call_soon_threadsafe(queue.put_nowait, ev)
+        except Exception as e:  # hata da bir olay olarak arayüze gitsin
+            loop.call_soon_threadsafe(queue.put_nowait, {"type": "error", "error": str(e)})
+        loop.call_soon_threadsafe(queue.put_nowait, None)
+
+    WORKER.submit(produce)
+
+    async def lines():
+        yield json.dumps({"type": "meta", **meta}) + "\n"
+        while (ev := await queue.get()) is not None:
+            yield json.dumps(ev) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
 
 
 app = Starlette(routes=[

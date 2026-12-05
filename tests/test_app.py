@@ -34,3 +34,13 @@ def test_enhance_requires_image():
     with TestClient(app) as c:
         r = c.post("/api/enhance", data={"methods": "gamma"})
     assert r.status_code == 400
+
+
+def test_enhance_stream_events():
+    import json
+    low = np.full((40, 60, 3), 15, np.uint8)
+    with TestClient(app) as c:
+        r = c.post("/api/enhance", data={"methods": "gamma,clahe", "niqe": "0", "stream": "1"},
+                   files={"image": ("low.png", _png(low))})
+    types = [json.loads(line)["type"] for line in r.text.splitlines()]
+    assert types == ["meta", "input", "result", "result"]

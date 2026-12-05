@@ -139,3 +139,12 @@ td.top { color: var(--good); font-weight: 600; }
   #sidebar { display: none; }
   .hero { margin-top: 8vh; }
 }
+
+/* akış: sırada bekleyen kart */
+.card.pending { opacity: .75; }
+.skeleton { margin: 0 10px 14px; aspect-ratio: 3 / 2; border-radius: 12px;
+  background: linear-gradient(90deg, var(--soft) 0%, #f7f3ea 50%, var(--soft) 100%); background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.dl { margin-left: 8px; color: var(--muted); text-decoration: none; font-weight: 600; }
+.dl:hover { color: var(--accent); }
