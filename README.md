@@ -36,3 +36,11 @@ python scripts/plot_methods.py <tarih-saat>             # görsel karşılaştı
 python scripts/analyze.py <tarih-saat>                  # kalite-hız, dağılım, Wilcoxon, histogram
 python -m pytest -q
 ```
+
+## Rapor
+`rapor/makale.docx`, hocanın örnek rapor şablonundan üretilir (K-55). Metin, tablolar, denklemler ve
+kaynakça `rapor/icerik.py`'dedir; atıf, şekil, tablo ve denklem numaralarını betik verir.
+```
+python rapor/sekil_akis.py                              # Şekil 1: işlem akışı şeması
+python rapor/docx_olustur.py --sablon ../gorevler/ornek_rapor_hoca.docx --cikti rapor/makale.docx
+```

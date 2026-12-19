@@ -1,6 +1,6 @@
 # Kararlar: Düşük Işıklı Görüntü İyileştirme (YMH463 dönem projesi)
 
-Son güncelleme: 05.12.2026
+Son güncelleme: 19.12.2026
 
 Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önce bu dosyayı baştan sona okur.
 
@@ -81,7 +81,7 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 - **K-41** Görev sonu özeti (her ajan, Türkçe): ne yapıldı; eklenen ve değişen dosyalar; çıkan sayılar (tablo halinde); açık sorular; karar önerileri.
 
 ## 11. Rapor
-- **K-42** Makale formatı: Özet, Giriş, İlgili Çalışmalar, Yöntem, Deneysel Çalışma, Bulgular ve Tartışma, Sonuç, Kaynaklar. Yazarlar arasında Engin Hoca var. Raporu beyin yazar; ajanlar tablo ve figür üretir.
+- **K-42** Makale formatı: Özet, Giriş, İlgili Çalışmalar, Yöntem, Deneysel Çalışma, Bulgular ve Tartışma, Sonuç, Kaynaklar. Yazarlar arasında Engin Hoca var. Raporu beyin yazar; ajanlar tablo ve figür üretir. (Bölüm düzeni K-55 ile değişti.)
 - **K-43** Temel kaynaklar:
   - Wei vd., "Deep Retinex Decomposition for Low-Light Enhancement", BMVC 2018 (LOL)
   - Guo vd., "Zero-Reference Deep Curve Estimation for Low-Light Image Enhancement", CVPR 2020
@@ -94,13 +94,14 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 - **K-46** Seçilen parametreler (our485, ort. PSNR): γ = 0.25 (15.60 dB); CLAHE clipLimit = 16, karo 1×1 (15.57 dB); SSR σ = 1000 (15.99 dB). CLAHE ve SSR'de en iyi değer K-28/K-29 ızgaralarının ucuna düştüğü için ızgaralar genişletildi (clipLimit ≤ 48, karo 1–16; σ ≤ 1500). Gözlem: PSNR ölçütü küresel parlaklık artışını ödüllendirdiği için CLAHE tek karoya (kırpmalı küresel HE), SSR ise çok büyük σ'ya (σ ≈ 500'den sonra eğri düz; çevre işlevi görüntü ortalamasına yaklaşır) gidiyor. Bu, raporda tartışılır; yerel en iyi CLAHE (clipLimit = 8, 4×4: 13.08 dB) duyarlılık analizinde gösterilir.
 - **K-47** Zero-DCE yeniden eğitimi (A-4 kapandı): yapılır, ek deney olarak. Yalnızca our485'in düşük ışıklı görüntüleri, GT'siz; resmî hiperparametreler, sıfırdan eğitim, son epoch'un ağırlıkları (doğrulama yok). GPU'da (GTX 1650 Ti) eğitilir; süre ölçümü yine CPU'da. Sonuç ana tabloda hazır ağırlıklı Zero-DCE'nin altında ayrı satır olarak verilir. Gemini görevi: `gorevler/gorev3_zero_dce_retrain.md`.
 - **K-48** Dallar (K-07 güncellemesi): 03.12.2026'dan itibaren Claude Code `dev` dalında çalışır; `main` yalnızca bitmiş, testleri geçen hâli tutar ve `dev`'den birleştirilir. Gemini `gemini/zero-dce`'de kalır ve `git merge dev` ile güncellenir.
-- **K-49** Makalenin İlgili Çalışmalar bölümü Yunus'la birlikte Consensus vb. araçlarla yapılacak literatür taramasıyla yazılır; diğer bölümler sonuçlardan taslaklanır.
+- **K-49** Makalenin İlgili Çalışmalar bölümü Yunus'la birlikte Consensus vb. araçlarla yapılacak literatür taramasıyla yazılır; diğer bölümler sonuçlardan taslaklanır. (K-55 ile ilgili çalışmalar Giriş'e taşındı.)
 - **K-50** Zero-DCE CPU çıkarımında `torch.set_flush_denormal(True)` kullanılır. Gerekçe: alt-normal sayılar hazır ağırlıklarla çıkarımı 29 kat yavaşlatıyordu (8,7 s/imge); bu bir gerçekleştirim yapaylığıdır, yöntemin maliyeti değildir. Çıktı birebir aynıdır. 03.12 gecesi alınan eval15 süreleri bu yüzden geçersizdir; bütün yöntemler tek oturumda yeniden ölçülür (K-22).
-- **K-44** Rapor dili Türkçe; kapsam bir öğrenci dönem projesi raporudur (yayın iddiası yok). Hoca bir şablon vermedi; K-42'deki makale bölümleriyle sade, tek sütunlu bir düzen kullanılır. Figür ve tablo etiketleri Türkçe (K-40 kesinleşti).
+- **K-44** Rapor dili Türkçe; kapsam bir öğrenci dönem projesi raporudur (yayın iddiası yok). Hoca bir şablon vermedi; K-42'deki makale bölümleriyle sade, tek sütunlu bir düzen kullanılır (19.12.2026'da hoca örnek rapor verdi, bkz. K-55). Figür ve tablo etiketleri Türkçe (K-40 kesinleşti).
 - **K-51** Etkileşimli arayüz (05.12.2026, Yunus'un isteği): `app/server.py` (Starlette + uvicorn) ve `app/static/` altında sade, sohbet tarzı bir web arayüzü. Kullanıcı düşük ışıklı imge yükler (isteğe bağlı referansla) ya da eval15 örneği seçer; seçilen yöntemler `build_enhancer` ve configs/ altındaki our485'te seçilmiş parametrelerle çalışır (HSV-V/YCbCr-Y ve süzgeç seçilebilir). Kartlarda öncesi/sonrası kaydırıcısı, PSNR/SSIM (referans varsa), NIQE, süre ve parlaklık histogramı gösterilir. Arayüz bir tanıtım aracıdır, deney değildir: süre 1 ısınma + 3 tekrarın medyanıdır, uzun kenarı 1024'ü aşan imgeler küçültülür; rapordaki sayıların kaynağı yine `scripts/evaluate.py`'dir (K-22). İstekler tek bir işçi iş parçacığında sırayla çalışır, çünkü `torch.set_flush_denormal` iş parçacığına özgüdür (K-50).
 - **K-52** Ek analizler (`scripts/analyze.py`, yeni deney yok; nihai eval15 çalıştırması 20261204-065603'ün kayıtlı sonuçları): kalite–hız grafiği (PSNR ve NIQE'ye karşı log ölçekli süre), görüntü başına PSNR/SSIM dağılımı, ortanca parlaklıktaki görüntüde V histogramları, her ölçütte ortalaması en iyi yönteme karşı eşli Wilcoxon işaretli sıra testi (Holm–Bonferroni düzeltmeli, α = 0,05) ve görüntü başına "en iyi" sayımları. Sonuç: PSNR'da gamanın klasik yöntemlere üstünlüğü anlamlı değil (yalnızca hazır Zero-DCE'ye karşı anlamlı, p_Holm = 0,040); SSIM ve NIQE'de hazır Zero-DCE bütün klasik yöntemlerden anlamlı biçimde iyi (p_Holm < 0,001), yeniden eğitilmiş Zero-DCE'den ise anlamlı farkı yok. 15 görüntü küçük bir örneklem olduğu için "anlamlı değil" sonucu "eşit" diye yorumlanmaz.
 - **K-53** GitHub Actions (`.github/workflows/tests.yml`): `main` ve `dev`'e her push'ta Ubuntu + Python 3.13 + CPU torch ile `pytest`. Veri seti ve ağırlık gerektiren testler kendiliğinden atlanır.
 - **K-54** Eşlik defteri `notebooks/yontemler_adim_adim.ipynb`: yöntemler derste olduğu gibi 5x5 elle örnek → iç içe `for` döngüsü → NumPy sırasıyla anlatılır, iki sürümün aynı sonucu verdiği ve hız farkı gösterilir. Defterdeki sayılar tek görüntüye aittir; rapor sayılarının yerine geçmez.
+- **K-55** Rapor formatı (19.12.2026, Yunus onayladı; K-42'nin bölüm düzeninin ve K-44'ün şablon kısmının yerine): Hocanın verdiği örnek proje raporu (`Desktop/gorevler/ornek_rapor_hoca.docx`) şablondur. Bölümler: Öz ve anahtar kelimeler; 1. Giriş (ilgili çalışmalar Giriş'in içinde, ayrı bölüm yok); 2. Materyal ve Metot (2.1 Veri Seti, 2.2 Yöntemler, 2.3 Performans Metrikleri); 3. Deneysel Bulgular (3.1 Deneysel Kurulumlar, 3.2 Bulgular); 4. Tartışma ve Sonuçlar; Kaynaklar. Biçim örnekteki gibidir: A4, tek sütun, Times New Roman, gövde 12 pt iki yana yaslı, başlık 18 pt kalın; şekil ve tablo yazıları nesnenin altında, kalın ve ortalı; denklemler Word denklemi ve sağda (n) numaralı. Kaynakça IEEE biçimindedir, metin içinde [n]; DOI'si olan kaynakta DOI verilir. Literatür üç bağımsız taramanın (Claude, Gemini CLI, Gemini uygulaması) Crossref'le doğrulanmış birleşiminden gelir (`Desktop/gorevler/gorev4_literatur_birlesik.md`); mevcut 23 kaynağa 14 öncelikli kaynak eklenir. Yazarlar Yunus Emeç ve Prof. Dr. Engin Avcı; iletişim adresi Yunus'un okul e-postası, ORCID yok. Teslim dosyası Word'dür (`rapor/` altında); Claude Doc aynı yapıda çalışma taslağı olarak tutulur.
 
 ## 12. Açık kararlar
 - **A-2** Teslim ve sunum tarihleri.
@@ -113,3 +114,4 @@ Bu dosya projenin tek doğruluk kaynağıdır. Her ajan göreve başlamadan önc
 | 24.11.2026 | K-03, K-05–K-08, K-21–K-23, K-25, K-27–K-33, K-35, K-38–K-41, K-43 |
 | 03.12.2026 | K-05, K-44 (A-1 kapandı), K-45 (A-3 kapandı), K-46, K-47 (A-4 kapandı), K-48, K-49, K-50 |
 | 05.12.2026 | K-51, K-52, K-53, K-54 |
+| 19.12.2026 | K-55 (K-42, K-44 ve K-49'a işaretçi eklendi) |
