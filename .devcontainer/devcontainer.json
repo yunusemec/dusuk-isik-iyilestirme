@@ -2,11 +2,12 @@
 {
   "name": "Düşük ışık arayüzü",
   "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "features": { "ghcr.io/devcontainers/features/github-cli:1": {} },
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
   // Bir kez, ilk kurulumda çalışır (birkaç dakika sürer).
   "postCreateCommand": "bash .devcontainer/kur.sh",
-  // Codespace her açıldığında arayüzü terminalde başlatır.
-  "postAttachCommand": "python app/server.py",
+  // Codespace her açıldığında arayüzü arka planda başlatır (editöre bağlanmak gerekmez).
+  "postStartCommand": "bash .devcontainer/baslat.sh",
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": { "label": "Arayüz", "onAutoForward": "openBrowser" }
