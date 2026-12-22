@@ -22,6 +22,9 @@ normal ışıklı referansıyla) ya da soldan bir LOL eval15 örneği seçin; se
 sonuçları öncesi/sonrası kaydırıcısı, PSNR/SSIM/NIQE, süre ve parlaklık histogramıyla gelir.
 Parametreler `configs/` altındaki, our485'te seçilmiş değerlerdir (K-51).
 
+Kurulum yapmadan: [Codespaces'te çalıştır](https://codespaces.new/yunusemec/dusuk-isik-iyilestirme/tree/dev) (gerçek arayüz) ya da
+[önceden hesaplanmış örnekler](https://yunusemec.github.io/dusuk-isik-iyilestirme/) (sunucusuz, K-56).
+
 ## Yöntemler adım adım
 `notebooks/yontemler_adim_adim.ipynb`: gama, HE, CLAHE, SSR/MSR, Zero-DCE'nin eğrisi, süzgeç ve PSNR;
 her biri önce 5x5 elle örnek, sonra iç içe `for` döngüsü, sonra NumPy ile ve hız karşılaştırmasıyla.

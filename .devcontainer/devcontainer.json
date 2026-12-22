@@ -1,0 +1,14 @@
+// GitHub Codespaces: arayüzü tarayıcıdan çalıştırmak için (app/server.py, K-51).
+{
+  "name": "Düşük ışık arayüzü",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  // Bir kez, ilk kurulumda çalışır (birkaç dakika sürer).
+  "postCreateCommand": "bash .devcontainer/kur.sh",
+  // Codespace her açıldığında arayüzü terminalde başlatır.
+  "postAttachCommand": "python app/server.py",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Arayüz", "onAutoForward": "openBrowser" }
+  }
+}
